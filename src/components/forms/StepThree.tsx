@@ -4,6 +4,7 @@ import { useFormContext } from 'react-hook-form';
 import { useI18n } from '@/contexts/I18nContext';
 import Input from '@/components/ui/Input';
 import type { OnboardingData } from '@/lib/schemas';
+import type { FieldError } from 'react-hook-form';
 
 export default function StepThree() {
   const { t } = useI18n();
@@ -12,10 +13,14 @@ export default function StepThree() {
     formState: { errors, touchedFields },
   } = useFormContext<OnboardingData>();
 
-  const getErrorForField = (fieldName: keyof OnboardingData) => {
+  const getErrorForField = (fieldName: keyof OnboardingData): FieldError | undefined => {
     const isTouched = touchedFields[fieldName] === true;
     const error = errors[fieldName];
-    return isTouched ? error : undefined;
+    if (!isTouched) return undefined;
+    if (error && 'message' in error) {
+      return error as FieldError;
+    }
+    return undefined;
   };
 
   return (

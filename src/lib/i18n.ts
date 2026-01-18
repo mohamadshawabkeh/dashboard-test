@@ -194,7 +194,13 @@ export function getTranslation(locale: Locale, key: string): string {
   for (const k of keys) {
     value = value?.[k];
     if (value === undefined) {
-      const fallbackValue = translations[defaultLocale][k as TranslationKey]?.[keys[keys.length - 1]];
+      let fallbackValue: any = translations[defaultLocale];
+      for (const fallbackK of keys) {
+        fallbackValue = fallbackValue?.[fallbackK];
+        if (fallbackValue === undefined) {
+          return key;
+        }
+      }
       return typeof fallbackValue === 'function' ? fallbackValue(2) : (fallbackValue || key);
     }
   }
